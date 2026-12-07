@@ -75,26 +75,26 @@ export function ListView({ screenings, loading, hasWatchlist, onSelectScreening 
           <span className="font-bold text-white">{groups.length}</span> film
           {groups.length > 1 ? "s" : ""} à l’affiche
         </div>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-[#2c3440] bg-[#1c2228] p-0.5 text-xs">
-          <ArrowDownUp className="ml-2 h-3.5 w-3.5 text-slate-400" />
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#2c3440] bg-[#1c2228] p-0.5 text-xs">
+          <ArrowDownUp className="ml-1.5 hidden h-3.5 w-3.5 text-slate-400 sm:block" />
           {hasWatchlist && (
             <button
               type="button"
               onClick={() => setSortBy("watchlist")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 font-medium sm:px-2.5 sm:py-1 ${
                 sortBy === "watchlist"
                   ? "bg-[#40bcf4] font-bold text-[#08131b]"
                   : "text-sky-300 hover:text-white"
               }`}
             >
               <Bookmark className="h-3 w-3 fill-current" />
-              Watchlist d’abord
+              <span>Watchlist</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setSortBy("soonest")}
-            className={`rounded-md px-2.5 py-1 font-medium ${
+            className={`rounded-md px-2 py-1.5 font-medium sm:px-2.5 sm:py-1 ${
               sortBy === "soonest"
                 ? "bg-[#2c3440] text-white"
                 : "text-slate-400 hover:text-slate-200"
@@ -105,7 +105,7 @@ export function ListView({ screenings, loading, hasWatchlist, onSelectScreening 
           <button
             type="button"
             onClick={() => setSortBy("rating")}
-            className={`rounded-md px-2.5 py-1 font-medium ${
+            className={`rounded-md px-2 py-1.5 font-medium sm:px-2.5 sm:py-1 ${
               sortBy === "rating"
                 ? "bg-[#2c3440] text-white"
                 : "text-slate-400 hover:text-slate-200"
@@ -142,55 +142,56 @@ export function ListView({ screenings, loading, hasWatchlist, onSelectScreening 
             return (
               <article
                 key={movie.id}
-                className={`rounded-xl border p-4 shadow-md transition-colors ${
+                className={`rounded-xl border p-3 shadow-md transition-colors sm:p-4 ${
                   movie.inWatchlist
                     ? "border-[#40bcf4]/80 bg-gradient-to-r from-[#40bcf4]/15 via-[#1a2731] to-[#1c2228] ring-1 ring-[#40bcf4]/30 shadow-lg shadow-[#40bcf4]/15 hover:border-[#40bcf4]"
                     : "border-[#2c3440] bg-[#1c2228] hover:border-slate-600"
                 }`}
               >
-                <div className="flex flex-col gap-4 sm:flex-row">
+                <div className="flex flex-row gap-3 sm:gap-4">
                   <MoviePoster
                     src={movie.posterUrl}
                     alt={movie.title}
-                    className={`h-40 w-28 shrink-0 rounded-lg border self-start ${
+                    className={`h-28 w-[74px] shrink-0 self-start rounded-lg border sm:h-40 sm:w-28 ${
                       movie.inWatchlist
                         ? "border-[#40bcf4]/75 ring-2 ring-[#40bcf4]/75 shadow-md shadow-[#40bcf4]/20"
                         : "border-[#2c3440]"
                     }`}
-                    iconClassName="h-7 w-7"
+                    iconClassName="h-6 w-6 sm:h-7 sm:w-7"
                   />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-lg font-bold text-white leading-tight">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <h3 className="text-base font-bold leading-tight text-white sm:text-lg">
                             {movie.title}
                           </h3>
                           {movie.releaseYear && (
-                            <span className="text-sm font-medium text-slate-400">
+                            <span className="text-xs font-medium text-slate-400 sm:text-sm">
                               {movie.releaseYear}
                             </span>
                           )}
                           {movie.inWatchlist && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#40bcf4] px-2.5 py-0.5 text-[11px] font-bold text-[#08131b] shadow-sm shadow-[#40bcf4]/25">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#40bcf4] px-2 py-0.5 text-[10px] font-bold text-[#08131b] shadow-sm shadow-[#40bcf4]/25 sm:px-2.5 sm:text-[11px]">
                               <Bookmark className="h-3 w-3 fill-current" />
-                              Dans ma Watchlist
+                              <span className="sm:hidden">Watchlist</span>
+                              <span className="hidden sm:inline">Dans ma Watchlist</span>
                             </span>
                           )}
                           {effectiveCult && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 border border-amber-500/30">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 sm:text-[11px]">
                               <Sparkles className="h-3 w-3" />
                               Culte
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-400 sm:gap-x-3">
                           {movie.director && (
                             <span className="font-medium text-slate-200">{movie.director}</span>
                           )}
                           {movie.durationMin && <span>{movie.durationMin} min</span>}
-                          {movie.genres && <span>{movie.genres}</span>}
+                          {movie.genres && <span className="hidden sm:inline">{movie.genres}</span>}
                         </div>
                       </div>
 
@@ -199,7 +200,7 @@ export function ListView({ screenings, loading, hasWatchlist, onSelectScreening 
                         href={lbUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#00e054]/30 bg-[#00e054]/10 px-2.5 py-1 text-xs font-semibold text-[#00e054] hover:bg-[#00e054]/20"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#00e054]/30 bg-[#00e054]/10 px-2 py-1 text-xs font-semibold text-[#00e054] hover:bg-[#00e054]/20 sm:gap-1.5 sm:px-2.5"
                       >
                         <Star className="h-3.5 w-3.5 fill-current" />
                         <span>
@@ -216,70 +217,70 @@ export function ListView({ screenings, loading, hasWatchlist, onSelectScreening 
                         {reasons.map((r) => (
                           <span
                             key={r}
-                            className="rounded bg-[#14181c] px-2 py-0.5 text-[11px] text-amber-200/85 border border-amber-500/20"
+                            className="rounded border border-amber-500/20 bg-[#14181c] px-2 py-0.5 text-[11px] text-amber-200/85"
                           >
                             {r}
                           </span>
                         ))}
                       </div>
                     )}
-
-                    {/* Screenings grouped by day */}
-                    <div className="mt-3 space-y-2 border-t border-[#2c3440] pt-3">
-                      {[...byDate.entries()].map(([date, dayScreenings]) => {
-                        const d = formatDayHeader(date);
-                        return (
-                          <div
-                            key={date}
-                            className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3"
-                          >
-                            <div className="w-36 shrink-0 pt-1 text-xs font-semibold text-slate-300">
-                              {d.shortDay} {d.dayNum} {d.shortMonth}
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {dayScreenings.map((s) => (
-                                <div
-                                  key={s.id}
-                                  onClick={() => onSelectScreening(s)}
-                                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c3440] bg-[#14181c] px-2.5 py-1 text-xs hover:border-slate-500 hover:bg-[#252d36] transition-colors"
-                                >
-                                  <span
-                                    className="h-2 w-2 rounded-full"
-                                    style={{ backgroundColor: s.cinema.color }}
-                                  />
-                                  <span className="font-bold tabular-nums text-white">
-                                    {s.time}
-                                  </span>
-                                  <span className="text-slate-300">{s.cinema.shortName}</span>
-                                  <span
-                                    className={`rounded border px-1 py-0.2 text-[10px] font-semibold ${versionBadgeClass(
-                                      s.version,
-                                      s.isCineConcert
-                                    )}`}
-                                  >
-                                    {formatVersionLabel(s.version, s.isCineConcert)}
-                                  </span>
-                                  {s.bookingUrl && (
-                                    <a
-                                      href={s.bookingUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      title="Réserver sur le site du cinéma"
-                                      className="text-amber-400 hover:text-amber-300"
-                                    >
-                                      <Ticket className="h-3.5 w-3.5" />
-                                    </a>
-                                  )}
-                                  <GoogleCalButton screening={s} variant="icon" />
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
                   </div>
+                </div>
+
+                {/* Screenings grouped by day (full width on mobile for roomy tap targets) */}
+                <div className="mt-3 space-y-2 border-t border-[#2c3440] pt-3">
+                  {[...byDate.entries()].map(([date, dayScreenings]) => {
+                    const d = formatDayHeader(date);
+                    return (
+                      <div
+                        key={date}
+                        className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3"
+                      >
+                        <div className="w-36 shrink-0 pt-0.5 text-xs font-semibold text-slate-300 sm:pt-1">
+                          {d.shortDay} {d.dayNum} {d.shortMonth}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {dayScreenings.map((s) => (
+                            <div
+                              key={s.id}
+                              onClick={() => onSelectScreening(s)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#2c3440] bg-[#14181c] px-2.5 py-1.5 text-xs transition-colors hover:border-slate-500 hover:bg-[#252d36] active:scale-[0.98] sm:py-1"
+                            >
+                              <span
+                                className="h-2 w-2 rounded-full"
+                                style={{ backgroundColor: s.cinema.color }}
+                              />
+                              <span className="font-bold tabular-nums text-white">
+                                {s.time}
+                              </span>
+                              <span className="text-slate-300">{s.cinema.shortName}</span>
+                              <span
+                                className={`rounded border px-1 py-0.2 text-[10px] font-semibold ${versionBadgeClass(
+                                  s.version,
+                                  s.isCineConcert
+                                )}`}
+                              >
+                                {formatVersionLabel(s.version, s.isCineConcert)}
+                              </span>
+                              {s.bookingUrl && (
+                                <a
+                                  href={s.bookingUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  title="Réserver sur le site du cinéma"
+                                  className="text-amber-400 hover:text-amber-300"
+                                >
+                                  <Ticket className="h-3.5 w-3.5" />
+                                </a>
+                              )}
+                              <GoogleCalButton screening={s} variant="icon" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </article>
             );

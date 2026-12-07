@@ -45,20 +45,22 @@ export function Header({
 
   return (
     <header className="border-b border-[#2c3440] bg-[#14181c]">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
         {/* Brand */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#00e054] to-[#0ea5e9] text-[#0c1218] shadow-md shadow-[#00e054]/20">
-            <Clapperboard className="h-5 w-5" />
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#00e054] to-[#0ea5e9] text-[#0c1218] shadow-md shadow-[#00e054]/20 sm:h-9 sm:w-9">
+            <Clapperboard className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-white">CinéToulouse</h1>
+              <h1 className="truncate text-base font-bold tracking-tight text-white sm:text-lg">
+                CinéToulouse
+              </h1>
               <span className="hidden rounded-full bg-[#f59e0b]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#f59e0b] ring-1 ring-[#f59e0b]/30 sm:inline-block">
                 Cultes & Art et Essai
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="truncate text-[11px] text-slate-400">
               {totalCount} salles · Toulouse & Métropole
             </p>
           </div>
@@ -74,15 +76,15 @@ export function Header({
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Chercher un film, réalisateur… (ex: La Gradiva, Keaton)"
-              className="w-full rounded-lg border border-[#2c3440] bg-[#1c2228] py-2 pl-9 pr-9 text-sm text-white placeholder-slate-500 transition-colors focus:border-[#00e054] focus:outline-none focus:ring-1 focus:ring-[#00e054]/40"
+              placeholder="Chercher un film, réalisateur…"
+              className="w-full rounded-lg border border-[#2c3440] bg-[#1c2228] py-2 pl-9 pr-9 text-base text-white placeholder-slate-500 transition-colors focus:border-[#00e054] focus:outline-none focus:ring-1 focus:ring-[#00e054]/40 sm:text-sm"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
                 aria-label="Effacer la recherche"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -90,9 +92,10 @@ export function Header({
           </div>
         </div>
 
-        {/* Right controls: view switcher + refresh */}
-        <div className="order-2 flex items-center gap-2 md:order-3">
-          <div className="inline-flex rounded-lg border border-[#2c3440] bg-[#1c2228] p-0.5">
+        {/* Right controls: Watchlist + Refresh (always row 1) + Desktop view switcher */}
+        <div className="order-2 flex items-center gap-1.5 sm:gap-2 md:order-3">
+          {/* Desktop view switcher */}
+          <div className="hidden rounded-lg border border-[#2c3440] bg-[#1c2228] p-0.5 md:inline-flex">
             <button
               type="button"
               onClick={() => onViewModeChange("week")}
@@ -134,7 +137,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenWatchlist}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               hasWatchlist
                 ? "border-[#40bcf4]/50 bg-[#40bcf4]/15 text-sky-200 hover:bg-[#40bcf4]/25 hover:text-white"
                 : "border-[#2c3440] bg-[#1c2228] text-slate-300 hover:border-[#40bcf4]/50 hover:text-white"
@@ -166,7 +169,7 @@ export function Header({
                 type="button"
                 onClick={onRefresh}
                 disabled={syncStatus?.inProgress}
-                className="inline-flex items-center gap-1.5 rounded-l-lg border border-[#2c3440] bg-[#1c2228] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-[#00e054]/50 hover:text-white disabled:opacity-60"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-l-lg border border-[#2c3440] bg-[#1c2228] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-[#00e054]/50 hover:text-white disabled:opacity-60 sm:px-3"
                 title="Rafraîchir la programmation"
               >
                 <RefreshCw
@@ -183,7 +186,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setShowHealth((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-r-lg border border-l-0 border-[#2c3440] bg-[#1c2228] px-2 py-1.5 text-xs text-slate-400 hover:bg-[#252d36] hover:text-white"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-r-lg border border-l-0 border-[#2c3440] bg-[#1c2228] px-2 py-1.5 text-xs text-slate-400 hover:bg-[#252d36] hover:text-white"
                 title="État des cinémas"
               >
                 {errCount > 0 ? (
@@ -198,61 +201,107 @@ export function Header({
             </div>
 
             {showHealth && syncStatus && (
-              <div className="absolute right-0 mt-2 w-80 rounded-xl border border-[#2c3440] bg-[#1c2228] p-3 shadow-2xl z-50">
-                <div className="mb-2 flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      État du cache & scraping
-                    </span>
-                    {syncStatus.finishedAt && (
-                      <p className="text-[11px] text-slate-500">
-                        Mis à jour le{" "}
-                        {new Date(syncStatus.finishedAt).toLocaleString("fr-FR", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowHealth(false)}
-                    className="text-slate-400 hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-xs">
-                  {syncStatus.cinemas.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between rounded-md bg-[#14181c] px-2.5 py-1.5"
-                    >
-                      <div className="flex items-center gap-2 truncate">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: c.color }}
-                        />
-                        <span className="truncate text-slate-200">{c.shortName}</span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-slate-400">{c.screeningsCount} s.</span>
-                        {c.status === "ok" ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#00e054]" />
-                        ) : c.status === "error" ? (
-                          <span title={c.errorMessage || "Erreur"}>
-                            <AlertCircle className="h-3.5 w-3.5 text-red-400" />
-                          </span>
-                        ) : (
-                          <span className="h-2 w-2 rounded-full bg-slate-600" />
-                        )}
-                      </div>
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowHealth(false)}
+                />
+                <div className="absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-[#2c3440] bg-[#1c2228] p-3 shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        État du cache & scraping
+                      </span>
+                      {syncStatus.finishedAt && (
+                        <p className="text-[11px] text-slate-500">
+                          Mis à jour le{" "}
+                          {new Date(syncStatus.finishedAt).toLocaleString("fr-FR", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
+                        </p>
+                      )}
                     </div>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => setShowHealth(false)}
+                      className="rounded p-1 text-slate-400 hover:text-white"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-xs">
+                    {syncStatus.cinemas.map((c) => (
+                      <div
+                        key={c.id}
+                        className="flex items-center justify-between rounded-md bg-[#14181c] px-2.5 py-1.5"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: c.color }}
+                          />
+                          <span className="truncate text-slate-200">{c.shortName}</span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="text-slate-400">{c.screeningsCount} s.</span>
+                          {c.status === "ok" ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#00e054]" />
+                          ) : c.status === "error" ? (
+                            <span title={c.errorMessage || "Erreur"}>
+                              <AlertCircle className="h-3.5 w-3.5 text-red-400" />
+                            </span>
+                          ) : (
+                            <span className="h-2 w-2 rounded-full bg-slate-600" />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </>
             )}
           </div>
+        </div>
+
+        {/* Mobile full-width segmented view switcher */}
+        <div className="order-4 grid w-full grid-cols-3 rounded-lg border border-[#2c3440] bg-[#1c2228] p-0.5 md:hidden">
+          <button
+            type="button"
+            onClick={() => onViewModeChange("week")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
+              viewMode === "week"
+                ? "bg-[#2c3440] text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <CalendarRange className="h-3.5 w-3.5" />
+            <span>Semaine</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewModeChange("month")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
+              viewMode === "month"
+                ? "bg-[#2c3440] text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <CalendarDays className="h-3.5 w-3.5" />
+            <span>Mois</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewModeChange("list")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors ${
+              viewMode === "list"
+                ? "bg-[#2c3440] text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <List className="h-3.5 w-3.5" />
+            <span>Films</span>
+          </button>
         </div>
       </div>
     </header>

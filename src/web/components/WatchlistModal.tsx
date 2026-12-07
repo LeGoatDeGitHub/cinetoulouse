@@ -125,11 +125,11 @@ export function WatchlistModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#40bcf4]/45 bg-[#1c2228] p-5 shadow-2xl sm:p-6"
+        className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-[#40bcf4]/45 bg-[#1c2228] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -186,7 +186,7 @@ export function WatchlistModal({
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="ton-pseudo"
                 disabled={busyAction !== null}
-                className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none"
+                className="w-full bg-transparent px-3 py-2 text-base text-white placeholder-slate-500 focus:outline-none sm:text-sm"
               />
             </div>
             <button

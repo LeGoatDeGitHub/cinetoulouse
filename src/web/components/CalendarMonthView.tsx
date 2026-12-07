@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bookmark, ChevronLeft, ChevronRight, Star, X } from "lucide-react";
 import type { ScreeningWithDetails } from "../../shared/types";
 import {
@@ -37,6 +37,20 @@ export function CalendarMonthView({
   const { dates } = getMonthGridDates(year, monthIndex0);
   const today = getTodayParis();
 
+  const defaultMobileDate = () => {
+    const todayYear = Number(today.slice(0, 4));
+    const todayMonth = Number(today.slice(5, 7)) - 1;
+    if (todayYear === year && todayMonth === monthIndex0) return today;
+    return `${year}-${String(monthIndex0 + 1).padStart(2, "0")}-01`;
+  };
+
+  const [mobileSelectedDate, setMobileSelectedDate] = useState<string>(defaultMobileDate);
+
+  useEffect(() => {
+    setMobileSelectedDate(defaultMobileDate());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year, monthIndex0]);
+
   const byDate = new Map<string, ScreeningWithDetails[]>();
   for (const s of screenings) {
     const arr = byDate.get(s.date) || [];
@@ -55,12 +69,13 @@ export function CalendarMonthView({
   };
 
   const expandedItems = expandedDate ? byDate.get(expandedDate) || [] : [];
+  const mobileSelectedItems = byDate.get(mobileSelectedDate) || [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Month toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={prevMonth}
@@ -71,8 +86,11 @@ export function CalendarMonthView({
           </button>
           <button
             type="button"
-            onClick={onJumpToday}
-            className="rounded-lg border border-[#2c3440] bg-[#1c2228] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#00e054]/50 hover:text-white"
+            onClick={() => {
+              onJumpToday();
+              setMobileSelectedDate(today);
+            }}
+            className="rounded-lg border border-[#2c3440] bg-[#1c2228] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-[#00e054]/50 hover:text-white sm:py-1.5"
           >
             Aujourd’hui
           </button>
@@ -84,7 +102,7 @@ export function CalendarMonthView({
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <h2 className="ml-2 text-base font-bold text-white sm:text-lg">
+          <h2 className="ml-1 text-base font-bold text-white sm:ml-2 sm:text-lg">
             {formatMonthTitle(year, monthIndex0)}
           </h2>
         </div>
@@ -94,8 +112,156 @@ export function CalendarMonthView({
         )}
       </div>
 
-      {/* Month grid */}
-      <div className="overflow-x-auto">
+      {/* Mobile native compact month grid + selected day agenda (0 horizontal scroll) */}
+      <div className="space-y-3 md:hidden">
+        <div className="overflow-hidden rounded-xl border border-[#2c3440] bg-[#181e24]">
+          <div className="grid grid-cols-7 border-b border-[#2c3440] bg-[#14181c]">
+            {WEEKDAY_HEADERS.map((h) => (
+              <div
+                key={h}
+                className="py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-400"
+              >
+                {h}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-px bg-[#2c3440]">
+            {dates.map((day) => {
+              const dayMonth = Number(day.slice(5, 7)) - 1;
+              const isCurrentMonth = dayMonth === monthIndex0;
+              const isToday = day === today;
+              const isSelected = day === mobileSelectedDate;
+              const items = byDate.get(day) || [];
+              const wlCount = items.filter((s) => s.movie.inWatchlist).length;
+
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => setMobileSelectedDate(day)}
+                  className={`flex min-h-[50px] flex-col items-center justify-between px-1 py-1.5 transition-colors ${
+                    isSelected
+                      ? "bg-[#00e054]/20 ring-1 ring-inset ring-[#00e054]"
+                      : !isCurrentMonth
+                        ? "bg-[#13171b] opacity-40"
+                        : "bg-[#181e24]"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                      isToday
+                        ? "bg-[#00e054] text-[#0c1218]"
+                        : isSelected
+                          ? "text-white"
+                          : "text-slate-300"
+                    }`}
+                  >
+                    {Number(day.slice(8, 10))}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {items.length > 0 && (
+                      <span className="text-[10px] font-medium tabular-nums text-slate-400">
+                        {items.length}
+                      </span>
+                    )}
+                    {wlCount > 0 && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#40bcf4]" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Selected day detail list on mobile */}
+        <div className="rounded-xl border border-[#2c3440] bg-[#181e24] p-3">
+          <div className="mb-2.5 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white">
+              {formatDayHeader(mobileSelectedDate).fullLabel}
+            </h3>
+            <span className="rounded-full bg-[#2c3440] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+              {mobileSelectedItems.length} séance{mobileSelectedItems.length > 1 ? "s" : ""}
+            </span>
+          </div>
+
+          {mobileSelectedItems.length === 0 ? (
+            <p className="py-6 text-center text-xs text-slate-500">
+              Aucune séance pour cette journée.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {mobileSelectedItems.map((s) => {
+                const isWl = s.movie.inWatchlist;
+                return (
+                  <div
+                    key={s.id}
+                    onClick={() => onSelectScreening(s)}
+                    className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-lg border p-2.5 transition-colors active:scale-[0.99] ${
+                      isWl
+                        ? "border-[#40bcf4]/75 bg-gradient-to-r from-[#40bcf4]/15 to-[#14181c]"
+                        : "border-[#2c3440] bg-[#14181c]"
+                    }`}
+                  >
+                    <MoviePoster
+                      src={s.movie.posterUrl}
+                      alt={s.movie.title}
+                      className={`h-14 w-9 shrink-0 rounded border ${
+                        isWl
+                          ? "border-[#40bcf4]/75 ring-2 ring-[#40bcf4]/70"
+                          : "border-[#2c3440]"
+                      }`}
+                      iconClassName="h-4 w-4"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: s.cinema.color }}
+                        />
+                        <span className="text-xs font-bold tabular-nums text-white">
+                          {s.time}
+                        </span>
+                        <span
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${versionBadgeClass(
+                            s.version,
+                            s.isCineConcert
+                          )}`}
+                        >
+                          {formatVersionLabel(s.version, s.isCineConcert)}
+                        </span>
+                        {isWl && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-[#40bcf4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#08131b]">
+                            <Bookmark className="h-2.5 w-2.5 fill-current" />
+                            Watchlist
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 truncate text-sm font-semibold text-slate-100">
+                        {s.movie.title}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                        <span className="truncate">{s.cinema.shortName}</span>
+                        {s.movie.letterboxdRating != null && (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#00e054]">
+                            <Star className="h-3 w-3 fill-current" />
+                            {s.movie.letterboxdRating.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <GoogleCalButton screening={s} variant="icon" />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop rich Month grid */}
+      <div className="hidden overflow-x-auto md:block">
         <div className="min-w-[780px] overflow-hidden rounded-xl border border-[#2c3440] bg-[#181e24]">
           <div className="grid grid-cols-7 border-b border-[#2c3440] bg-[#14181c]">
             {WEEKDAY_HEADERS.map((h) => (
@@ -206,14 +372,14 @@ export function CalendarMonthView({
         </div>
       </div>
 
-      {/* Day detail drawer modal */}
+      {/* Day detail drawer modal (desktop overflow) */}
       {expandedDate && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setExpandedDate(null)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#2c3440] bg-[#1c2228] p-5 shadow-2xl"
+            className="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-[#2c3440] bg-[#1c2228] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -281,7 +447,7 @@ export function CalendarMonthView({
                           {formatVersionLabel(s.version, s.isCineConcert)}
                         </span>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-3 text-[11px] text-slate-400 pl-4">
+                      <div className="mt-0.5 flex items-center gap-3 pl-4 text-[11px] text-slate-400">
                         <span>{s.cinema.shortName}</span>
                         {s.movie.letterboxdRating != null && (
                           <span className="inline-flex items-center gap-0.5 font-semibold text-[#00e054]">

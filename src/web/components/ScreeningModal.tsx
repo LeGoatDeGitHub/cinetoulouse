@@ -54,11 +54,11 @@ export function ScreeningModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className={`relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-[#1c2228] shadow-2xl ${
+        className={`relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border bg-[#1c2228] shadow-2xl sm:max-h-[90vh] sm:rounded-2xl ${
           movie.inWatchlist ? "border-[#40bcf4]/65" : "border-[#2c3440]"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -67,23 +67,23 @@ export function ScreeningModal({
           type="button"
           onClick={onClose}
           aria-label="Fermer"
-          className="absolute right-4 top-4 z-10 rounded-lg bg-[#14181c]/80 p-1.5 text-slate-400 hover:bg-[#2c3440] hover:text-white"
+          className="absolute right-3 top-3 z-10 rounded-lg bg-[#14181c]/80 p-2 text-slate-400 hover:bg-[#2c3440] hover:text-white sm:right-4 sm:top-4 sm:p-1.5"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="p-5 sm:p-6">
+        <div className="p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
           {/* Movie Header */}
-          <div className="flex flex-col gap-5 sm:flex-row">
+          <div className="flex flex-row gap-3.5 sm:gap-5">
             <MoviePoster
               src={movie.posterUrl}
               alt={movie.title}
-              className={`h-48 w-32 shrink-0 rounded-lg border self-start ${
+              className={`h-36 w-24 shrink-0 self-start rounded-lg border sm:h-48 sm:w-32 ${
                 movie.inWatchlist
                   ? "border-[#40bcf4]/75 ring-2 ring-[#40bcf4]/75 shadow-lg shadow-[#40bcf4]/20"
                   : "border-[#2c3440] shadow-lg"
               }`}
-              iconClassName="h-8 w-8"
+              iconClassName="h-7 w-7 sm:h-8 sm:w-8"
             />
 
             <div className="flex-1 pr-6">
@@ -197,15 +197,15 @@ export function ScreeningModal({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <GoogleCalButton screening={screening} variant="button" />
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              <GoogleCalButton screening={screening} variant="button" className="w-full sm:w-auto" />
 
               {screening.bookingUrl && (
                 <a
                   href={screening.bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#2c3440] bg-[#1c2228] px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500 hover:text-white transition-colors"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#2c3440] bg-[#1c2228] px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white sm:w-auto"
                 >
                   <Ticket className="h-4 w-4 text-amber-400" />
                   <span>Réserver / Fiche cinéma</span>

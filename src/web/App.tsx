@@ -302,7 +302,7 @@ export function App() {
         totalDisplayed={screenings.length}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
+      <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 sm:py-5">
         {/* Sync banner if initial background sync is running */}
         {syncStatus?.inProgress && screenings.length === 0 && (
           <div className="mb-4 rounded-xl border border-[#00e054]/30 bg-[#00e054]/10 px-4 py-3 text-sm text-emerald-200">

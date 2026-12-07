@@ -5,6 +5,12 @@
     color-scheme: dark;
   }
 
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     background-color: #14181c;
     color: #e5e7eb;
@@ -26,4 +32,12 @@
   ::-webkit-scrollbar-thumb:hover {
     background: #3d4858;
   }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
