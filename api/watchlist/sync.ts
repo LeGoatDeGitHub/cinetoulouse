@@ -1,10 +1,77 @@
 import * as cheerio from "cheerio";
-import type { WatchlistStoredItem } from "../../src/shared/types";
-import {
-  WatchlistInputError,
-  canonicalizeForWatchlist,
-  normalizeLetterboxdUsername,
-} from "../../src/shared/watchlist";
+
+interface WatchlistItem {
+  id: string;
+  slug: string | null;
+  title: string;
+  canonicalKey: string;
+  releaseYear: number | null;
+  letterboxdUri: string | null;
+}
+
+class WatchlistInputError extends Error {
+  status: number;
+
+  constructor(message: string, status = 400) {
+    super(message);
+    this.name = "WatchlistInputError";
+    this.status = status;
+  }
+}
+
+const PREFIX_PATTERNS = [
+  /^(?:la\s+s[ée]ance\s+cin[ée]\s+hits|cin[ée]\s+hits|back\s+to\s+basic|il\s+[ée]tait\s+une\s+fois|s[ée]ance\s+sp[ée]ciale|les\s+rendez-vous\s+de\s+la\s+pop|cin[ée]-gourmand|avant-premi[èe]re(?:\s*(?:&|et)\s*rencontre)?)\s*[:•\-–]\s*/i,
+];
+
+const SUFFIX_PATTERNS = [
+  /\s*pr[ée]c[ée]d[ée]\s+du\s+court[- ]m[ée]trage.*$/i,
+  /\s*[-–]\s*version\s+longue$/i,
+  /\s*\(version\s+longue\)$/i,
+  /\s*\((?:4k|restaur[ée]e?|vf|vostf?r?|vo|tamoule|hindi|pendjabi|malayalam|t[ée]lougou)\)$/i,
+  /\s*[-–]\s*(?:cin[ée]ma|th[ée][âa]tre|salle|universit[ée]|le\s+metronum).*$/i,
+];
+
+function canonicalizeForWatchlist(raw: string): string {
+  let t = raw.replace(/[\u0000-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim();
+  for (const re of PREFIX_PATTERNS) {
+    t = t.replace(re, "");
+  }
+  for (const re of SUFFIX_PATTERNS) {
+    t = t.replace(re, "");
+  }
+  const paren = t.match(/\(([^()]{3,60})\)\s*$/);
+  if (
+    paren &&
+    !/^(?:vf|vost|vostfr|vo|4k|version longue|tamoule|hindi|restaur[ée]e?|\d{4})$/i.test(
+      paren[1].trim()
+    )
+  ) {
+    t = t.replace(/\s*\([^()]+\)\s*$/, "").trim();
+  }
+  return t
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function normalizeLetterboxdUsername(raw: string): string {
+  let cleaned = raw.trim().replace(/^@+/, "");
+  const urlMatch = cleaned.match(/^(?:https?:\/\/)?(?:www\.)?letterboxd\.com\/([^/?#]+)/i);
+  if (urlMatch) {
+    cleaned = urlMatch[1];
+  }
+  cleaned = cleaned.replace(/^\/+|\/+$/g, "").toLowerCase();
+  if (!/^[a-z0-9_]{1,40}$/i.test(cleaned)) {
+    throw new WatchlistInputError(
+      "Pseudo Letterboxd invalide (ex: monpseudo ou https://letterboxd.com/monpseudo/).",
+      400
+    );
+  }
+  return cleaned;
+}
 
 const CHROME_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -29,11 +96,11 @@ async function fetchLetterboxdPage(url: string, timeoutMs = 15_000): Promise<Res
 }
 
 function parseWatchlistPageHtml(html: string): {
-  items: WatchlistStoredItem[];
+  items: WatchlistItem[];
   maxPage: number;
 } {
   const $ = cheerio.load(html);
-  const items: WatchlistStoredItem[] = [];
+  const items: WatchlistItem[] = [];
 
   $("[data-item-slug]").each((_, el) => {
     const $el = $(el);
@@ -118,7 +185,7 @@ export async function POST(request: Request): Promise<Response> {
     const pagesToFetch = Math.min(maxPage, MAX_WATCHLIST_PAGES);
     const truncated = maxPage > MAX_WATCHLIST_PAGES;
 
-    const deduped = new Map<string, WatchlistStoredItem>();
+    const deduped = new Map<string, WatchlistItem>();
     for (const item of firstItems) {
       deduped.set(item.slug || item.id, item);
     }
